@@ -4732,7 +4732,7 @@ func validatePodMetadataAndSpec(pod *core.Pod, opts PodValidationOptions) field.
 	}
 
 	if pod.Spec.TerminationGracePeriodSeconds != nil {
-		allErrs = append(allErrs, ValidateNonnegativeField(*pod.Spec.TerminationGracePeriodSeconds, specPath.Child("terminationGracePeriodSeconds"))...)
+		allErrs = append(allErrs, ValidateNonnegativeField(*pod.Spec.TerminationGracePeriodSeconds, specPath.Child("terminationGracePeriodSeconds")).MarkCoveredByDeclarative()...)
 	}
 
 	allErrs = append(allErrs, validateContainersOnlyForPod(pod.Spec.Containers, specPath.Child("containers"))...)
@@ -4862,7 +4862,7 @@ func ValidatePodSpec(spec *core.PodSpec, podMeta *metav1.ObjectMeta, fldPath *fi
 	allErrs := field.ErrorList{}
 
 	if spec.TerminationGracePeriodSeconds == nil {
-		allErrs = append(allErrs, field.Required(fldPath.Child("terminationGracePeriodSeconds"), ""))
+		allErrs = append(allErrs, field.Required(fldPath.Child("terminationGracePeriodSeconds"), "").MarkCoveredByDeclarative())
 	}
 	gracePeriod := spec.TerminationGracePeriodSeconds
 

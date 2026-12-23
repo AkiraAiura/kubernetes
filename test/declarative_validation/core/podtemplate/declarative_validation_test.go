@@ -91,6 +91,9 @@ func TestDeclarativeValidate(t *testing.T) {
 					field.Invalid(field.NewPath("template", "spec", "activeDeadlineSeconds"), int64(2147483648), "").WithOrigin("maximum").MarkAlpha(),
 				},
 			},
+			"terminationGracePeriodSeconds negative allowed in template": {
+				input: mkPodTemplate(podtest.SetTerminationGracePeriodSeconds(-1)),
+			},
 		}
 
 		for _, tc := range poddeclarativevalidation.InvalidPodSpecTestcases(field.NewPath("template", "spec")) {

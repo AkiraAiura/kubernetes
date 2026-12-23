@@ -361,6 +361,10 @@ func SetObjectDefaults_CronJob(in *batchv1.CronJob) {
 			}
 		}
 	}
+	if in.Spec.JobTemplate.Spec.Template.Spec.TerminationGracePeriodSeconds == nil {
+		var ptrVar1 int64 = 30
+		in.Spec.JobTemplate.Spec.Template.Spec.TerminationGracePeriodSeconds = &ptrVar1
+	}
 	apiscorev1.SetDefaults_ResourceList(&in.Spec.JobTemplate.Spec.Template.Spec.Overhead)
 	if in.Spec.JobTemplate.Spec.Template.Spec.Resources != nil {
 		apiscorev1.SetDefaults_ResourceList(&in.Spec.JobTemplate.Spec.Template.Spec.Resources.Limits)
@@ -696,6 +700,10 @@ func SetObjectDefaults_Job(in *batchv1.Job) {
 				}
 			}
 		}
+	}
+	if in.Spec.Template.Spec.TerminationGracePeriodSeconds == nil {
+		var ptrVar1 int64 = 30
+		in.Spec.Template.Spec.TerminationGracePeriodSeconds = &ptrVar1
 	}
 	apiscorev1.SetDefaults_ResourceList(&in.Spec.Template.Spec.Overhead)
 	if in.Spec.Template.Spec.Resources != nil {

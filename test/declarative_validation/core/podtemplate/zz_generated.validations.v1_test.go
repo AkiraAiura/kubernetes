@@ -172,6 +172,9 @@ func init() {
 			"template.spec.securityContext.seccompProfile.type": {
 				{ErrorType: "FieldValueRequired"},
 			},
+			"template.spec.terminationGracePeriodSeconds": {
+				{ErrorType: "FieldValueRequired"},
+			},
 			"template.spec.tolerations[*].key": {
 				{ErrorType: "FieldValueInvalid", Origin: "format=k8s-label-key"},
 			},
