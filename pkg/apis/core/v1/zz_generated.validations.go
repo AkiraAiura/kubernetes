@@ -1229,6 +1229,16 @@ func Validate_Pod(
 					return nil
 				}
 			}
+			// call field-attached validations
+			func() { // cohort = "terminationGracePeriodSeconds"
+				if e := validate.Subfield(ctx, op, fldPath, obj, oldObj, "terminationGracePeriodSeconds",
+					func(o *corev1.PodSpec) *int64 { return o.TerminationGracePeriodSeconds }, validate.DirectEqual,
+					func(ctx context.Context, op operation.Operation, fldPath *field.Path, obj, oldObj *int64) field.ErrorList {
+						return validate.Minimum(ctx, op, fldPath, obj, oldObj, 0)
+					}).MarkAlpha(); len(e) != 0 {
+					errs = append(errs, e...)
+				}
+			}()
 			// call the type's validation function
 			errs = append(errs, Validate_PodSpec(ctx, op, fldPath, obj, oldObj)...)
 			return
@@ -1454,7 +1464,36 @@ func Validate_PodSpec(
 	}
 
 	// field corev1.PodSpec.RestartPolicy has no validation
-	// field corev1.PodSpec.TerminationGracePeriodSeconds has no validation
+
+	{ // field corev1.PodSpec.TerminationGracePeriodSeconds
+		fn := func(
+			fldPath *field.Path,
+			obj, oldObj *int64,
+			oldValueCorrelated bool) (errs field.ErrorList) {
+			// don't revalidate unchanged data
+			if oldValueCorrelated && op.Type == operation.Update {
+				if obj == oldObj || (obj != nil && oldObj != nil && *obj == *oldObj) {
+					return nil
+				}
+			}
+			// call field-attached validations
+			earlyReturn := false
+			// optional fields with default values are effectively required
+			if e := validate.RequiredPointer(ctx, op, fldPath, obj, oldObj).MarkAlpha().MarkShortCircuit(); len(e) != 0 {
+				errs = append(errs, e...)
+				earlyReturn = true
+			}
+			if earlyReturn {
+				return // do not proceed
+			}
+			return
+		}
+		oldVal := safe.Field(oldObj,
+			func(oldObj *corev1.PodSpec) *int64 {
+				return oldObj.TerminationGracePeriodSeconds
+			})
+		errs = append(errs, fn(fldPath.Child("terminationGracePeriodSeconds"), obj.TerminationGracePeriodSeconds, oldVal, oldObj != nil)...)
+	}
 
 	{ // field corev1.PodSpec.ActiveDeadlineSeconds
 		fn := func(

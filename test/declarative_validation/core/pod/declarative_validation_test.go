@@ -107,6 +107,15 @@ func TestDeclarativeValidate(t *testing.T) {
 					field.Invalid(field.NewPath("spec", "activeDeadlineSeconds"), int64(2147483648), "").WithOrigin("maximum").MarkAlpha(),
 				},
 			},
+			"terminationGracePeriodSeconds zero": {
+				input: podtest.MakePod("foo", podtest.SetTerminationGracePeriodSeconds(0)),
+			},
+			"terminationGracePeriodSeconds negative": {
+				input: podtest.MakePod("foo", podtest.SetTerminationGracePeriodSeconds(-1)),
+				expectedErrs: field.ErrorList{
+					field.Invalid(field.NewPath("spec", "terminationGracePeriodSeconds"), int64(-1), "").WithOrigin("minimum").MarkAlpha(),
+				},
+			},
 		}
 
 		for _, tc := range InvalidPodSpecTestcases(field.NewPath("spec")) {
@@ -179,6 +188,43 @@ func TestDeclarativeValidateUpdate(t *testing.T) {
 				updateObj := oldObj.DeepCopy()
 				newDeadline := tc.newDeadline
 				updateObj.Spec.ActiveDeadlineSeconds = &newDeadline
+				apitesting.VerifyUpdateValidationEquivalence(t, ctx, updateObj, oldObj, registry.Strategy, tc.expectedErrs)
+			})
+		}
+
+		gracePath := field.NewPath("spec", "terminationGracePeriodSeconds")
+		graceUpdateCases := map[string]struct {
+			oldTweaks    []podtest.Tweak
+			updateTweaks []podtest.Tweak
+			expectedErrs field.ErrorList
+		}{
+			"terminationGracePeriodSeconds negative to 1 allowed": {
+				oldTweaks:    []podtest.Tweak{podtest.SetTerminationGracePeriodSeconds(-1)},
+				updateTweaks: []podtest.Tweak{podtest.SetTerminationGracePeriodSeconds(1)},
+			},
+			"terminationGracePeriodSeconds minimum boundary violation": {
+				updateTweaks: []podtest.Tweak{podtest.SetTerminationGracePeriodSeconds(-1)},
+				expectedErrs: field.ErrorList{
+					field.Invalid(gracePath, int64(-1), "").WithOrigin("minimum").MarkAlpha(),
+					field.Forbidden(field.NewPath("spec"), "").MarkFromImperative(),
+				},
+			},
+			"terminationGracePeriodSeconds nil": {
+				updateTweaks: []podtest.Tweak{func(p *api.Pod) {
+					p.Spec.TerminationGracePeriodSeconds = nil
+				}},
+				expectedErrs: field.ErrorList{
+					field.Required(gracePath, "").MarkAlpha(),
+					field.Forbidden(field.NewPath("spec"), "").MarkFromImperative(),
+				},
+			},
+		}
+		for k, tc := range graceUpdateCases {
+			t.Run(k, func(t *testing.T) {
+				oldObj := podtest.MakePod("foo", tc.oldTweaks...)
+				oldObj.ResourceVersion = "1"
+				updateObj := podtest.MakePod("foo", tc.updateTweaks...)
+				updateObj.ResourceVersion = "1"
 				apitesting.VerifyUpdateValidationEquivalence(t, ctx, updateObj, oldObj, registry.Strategy, tc.expectedErrs)
 			})
 		}

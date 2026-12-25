@@ -3981,6 +3981,7 @@ message Pod {
   // spec is the specification of the desired behavior of the pod.
   // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
   // +optional
+  // +k8s:alpha(since: "1.39")=+k8s:subfield(terminationGracePeriodSeconds)=+k8s:minimum=0
   optional PodSpec spec = 2;
 
   // status is the most recently observed status of the pod.
@@ -4785,6 +4786,8 @@ message PodSpec {
   // Set this value longer than the expected cleanup time for your process.
   // Defaults to 30 seconds.
   // +optional
+  // +default=30
+  // +k8s:alpha(since: "1.39")=+k8s:optional
   optional int64 terminationGracePeriodSeconds = 4;
 
   // activeDeadlineSeconds is the optional duration in seconds the pod may be active on the node relative to

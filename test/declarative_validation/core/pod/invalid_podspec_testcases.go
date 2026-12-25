@@ -42,6 +42,15 @@ func InvalidPodSpecTestcases(fldPath *field.Path) []PodSpecTestcase {
 			},
 		},
 		{
+			ID: "terminationGracePeriodSeconds_required",
+			Tweaks: []podtest.Tweak{func(pod *core.Pod) {
+				pod.Spec.TerminationGracePeriodSeconds = nil
+			}},
+			ExpectedErrs: field.ErrorList{
+				field.Required(fldPath.Child("terminationGracePeriodSeconds"), "").MarkAlpha(),
+			},
+		},
+		{
 			ID: "securityContext_cgroupOptions_mountMode_notSupported",
 			Tweaks: []podtest.Tweak{func(pod *core.Pod) {
 				c := pod.Spec.Containers[0]

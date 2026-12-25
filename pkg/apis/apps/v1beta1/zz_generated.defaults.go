@@ -352,6 +352,10 @@ func SetObjectDefaults_Deployment(in *appsv1beta1.Deployment) {
 			}
 		}
 	}
+	if in.Spec.Template.Spec.TerminationGracePeriodSeconds == nil {
+		var ptrVar1 int64 = 30
+		in.Spec.Template.Spec.TerminationGracePeriodSeconds = &ptrVar1
+	}
 	corev1.SetDefaults_ResourceList(&in.Spec.Template.Spec.Overhead)
 	if in.Spec.Template.Spec.Resources != nil {
 		corev1.SetDefaults_ResourceList(&in.Spec.Template.Spec.Resources.Limits)
@@ -678,6 +682,10 @@ func SetObjectDefaults_StatefulSet(in *appsv1beta1.StatefulSet) {
 				}
 			}
 		}
+	}
+	if in.Spec.Template.Spec.TerminationGracePeriodSeconds == nil {
+		var ptrVar1 int64 = 30
+		in.Spec.Template.Spec.TerminationGracePeriodSeconds = &ptrVar1
 	}
 	corev1.SetDefaults_ResourceList(&in.Spec.Template.Spec.Overhead)
 	if in.Spec.Template.Spec.Resources != nil {

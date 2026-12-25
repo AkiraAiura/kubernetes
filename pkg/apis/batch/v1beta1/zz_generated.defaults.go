@@ -360,6 +360,10 @@ func SetObjectDefaults_CronJob(in *batchv1beta1.CronJob) {
 			}
 		}
 	}
+	if in.Spec.JobTemplate.Spec.Template.Spec.TerminationGracePeriodSeconds == nil {
+		var ptrVar1 int64 = 30
+		in.Spec.JobTemplate.Spec.Template.Spec.TerminationGracePeriodSeconds = &ptrVar1
+	}
 	corev1.SetDefaults_ResourceList(&in.Spec.JobTemplate.Spec.Template.Spec.Overhead)
 	if in.Spec.JobTemplate.Spec.Template.Spec.Resources != nil {
 		corev1.SetDefaults_ResourceList(&in.Spec.JobTemplate.Spec.Template.Spec.Resources.Limits)

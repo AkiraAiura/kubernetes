@@ -7406,6 +7406,7 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: terminationGracePeriodSeconds
       type:
         scalar: numeric
+      default: 30
     - name: tolerations
       type:
         list:

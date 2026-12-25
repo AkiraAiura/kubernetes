@@ -516,6 +516,10 @@ func SetObjectDefaults_Pod(in *corev1.Pod) {
 			}
 		}
 	}
+	if in.Spec.TerminationGracePeriodSeconds == nil {
+		var ptrVar1 int64 = 30
+		in.Spec.TerminationGracePeriodSeconds = &ptrVar1
+	}
 	SetDefaults_ResourceList(&in.Spec.Overhead)
 	if in.Spec.Resources != nil {
 		SetDefaults_ResourceList(&in.Spec.Resources.Limits)
@@ -881,6 +885,10 @@ func SetObjectDefaults_PodTemplate(in *corev1.PodTemplate) {
 			}
 		}
 	}
+	if in.Template.Spec.TerminationGracePeriodSeconds == nil {
+		var ptrVar1 int64 = 30
+		in.Template.Spec.TerminationGracePeriodSeconds = &ptrVar1
+	}
 	SetDefaults_ResourceList(&in.Template.Spec.Overhead)
 	if in.Template.Spec.Resources != nil {
 		SetDefaults_ResourceList(&in.Template.Spec.Resources.Limits)
@@ -1212,6 +1220,10 @@ func SetObjectDefaults_ReplicationController(in *corev1.ReplicationController) {
 					}
 				}
 			}
+		}
+		if in.Spec.Template.Spec.TerminationGracePeriodSeconds == nil {
+			var ptrVar1 int64 = 30
+			in.Spec.Template.Spec.TerminationGracePeriodSeconds = &ptrVar1
 		}
 		SetDefaults_ResourceList(&in.Spec.Template.Spec.Overhead)
 		if in.Spec.Template.Spec.Resources != nil {

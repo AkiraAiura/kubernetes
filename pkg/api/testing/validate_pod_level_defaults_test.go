@@ -281,8 +281,7 @@ func TestPodLevelResourcesDefaults(t *testing.T) {
 			// Step 1: Pod defaulting and validation
 			podForPodValidation1 := makePod(tc.podResources, tc.containerResources)
 
-			corev1.SetDefaults_Pod(podForPodValidation1)
-			corev1.SetDefaults_PodSpec(&podForPodValidation1.Spec)
+			corev1.SetObjectDefaults_Pod(podForPodValidation1)
 
 			internalPod := &core.Pod{}
 			if err := legacyscheme.Scheme.Convert(podForPodValidation1, internalPod, nil); err != nil {
@@ -305,8 +304,7 @@ func TestPodLevelResourcesDefaults(t *testing.T) {
 				},
 			}
 
-			apisapps1.SetDefaults_Deployment(deployment)
-			corev1.SetDefaults_PodSpec(&deployment.Spec.Template.Spec)
+			apisapps1.SetObjectDefaults_Deployment(deployment)
 			internalPodTemplateSpec := &core.PodTemplateSpec{}
 			if err := legacyscheme.Scheme.Convert(&deployment.Spec.Template, internalPodTemplateSpec, nil); err != nil {
 				t.Fatalf("Step 2: Failed to convert v1.PodTemplateSpec to core.PodTemplateSpec: %v", err)
@@ -321,8 +319,7 @@ func TestPodLevelResourcesDefaults(t *testing.T) {
 			podForPodValidation3 := &v1.Pod{
 				Spec: deployment.Spec.Template.Spec,
 			}
-			corev1.SetDefaults_Pod(podForPodValidation3)
-			corev1.SetDefaults_PodSpec(&podForPodValidation3.Spec)
+			corev1.SetObjectDefaults_Pod(podForPodValidation3)
 			internalPod = &core.Pod{}
 			if err := legacyscheme.Scheme.Convert(podForPodValidation3, internalPod, nil); err != nil {
 				t.Fatalf("Step 3: Failed to convert v1.Pod to core.Pod: %v", err)
